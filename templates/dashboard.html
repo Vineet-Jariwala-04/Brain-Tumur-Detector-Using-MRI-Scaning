@@ -1,0 +1,72 @@
+{% extends "base.html" %}{% block title %}Dashboard · AHV MRI{% endblock %}
+{% block content %}
+{% set first = (user.name or user.username).split(' ')[0] %}
+<div class="hero">
+  <div>
+    <div class="label" style="margin-bottom:6px">{{ 'Administrator' if user.role == 'admin' else 'Patient' }} dashboard</div>
+    <h1 class="page-title" style="margin:0 0 10px">Hello, <em>{{ first }}.</em></h1>
+    <p class="lede" style="margin-bottom:18px">Your record, activity and latest result in one place.</p>
+    <div class="row">
+      <a class="btn signal" href="{{ url_for('index') }}">{{ m.icon('scan') }} Run a new scan</a>
+      {% if user.last_scan_label %}<form method="post" action="{{ url_for('download_report') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn ghost" type="submit">{{ m.icon('down') }} Last PDF report</button></form>{% endif %}
+      {% if attention %}<a class="btn ghost" href="{{ url_for('admin_dashboard') }}">{{ m.icon('shield') }} Admin console</a>{% endif %}
+    </div>
+  </div>
+  <div class="idcard" aria-label="Patient card">
+    <div class="idtop"><span>AHV HOSPITALS</span><span>ID-{{ '%05d' % user.user_id }}</span></div>
+    <div class="idname">{{ user.name or user.username }}</div>
+    <div class="idmail">{{ user.username }}</div>
+    <div class="idbot"><span class="pill {{ 'admin' if user.role == 'admin' }}">{{ user.role }}</span><span>{{ user.age or '-' }} yrs · {{ user.gender or '-' }}</span></div>
+    <i class="cm a"></i><i class="cm b"></i><i class="cm c"></i><i class="cm d"></i>
+  </div>
+</div>
+
+<div class="grid g-stats" style="margin:30px 0">
+  <div class="stat"><div class="n">{{ user.mri_scan_count }}</div><div class="l">Scans run</div></div>
+  <div class="stat"><div class="n">{{ user.login_count }}</div><div class="l">Logins</div></div>
+  <div class="stat {{ 'hot' if user.last_scan_label and user.last_scan_label != 'No Tumor' }}"><div class="n" style="font-size:clamp(20px,2.4vw,28px);line-height:1.15;padding:10px 0">{{ user.last_scan_label or 'No scan yet' }}</div><div class="l">Latest result{% if user.last_scan_label %} · {{ user.last_scan_confidence }}%{% endif %}</div></div>
+  {% if attention %}<a class="stat {{ 'hot' if attention.pending or attention.locked }}" href="{{ url_for('admin_dashboard') }}" style="text-decoration:none;color:inherit"><div class="n">{{ attention.pending + attention.locked }}</div><div class="l">Admin: need attention</div></a>{% endif %}
+</div>
+
+<div class="grid g-dash">
+  <section class="panel lift" aria-labelledby="rec">
+    <h2 id="rec">My record</h2>
+    <div class="kv">
+      <div class="r"><span class="k">Name</span><span class="v">{{ user.name or '-' }}</span></div>
+      <div class="r"><span class="k">Email</span><span class="v">{{ user.username }}</span></div>
+      <div class="r"><span class="k">Account type</span><span class="v"><span class="pill {{ 'admin' if user.role == 'admin' }}">{{ user.role }}</span></span></div>
+      <div class="r"><span class="k">Age</span><span class="v">{{ user.age or '-' }}</span></div>
+      <div class="r"><span class="k">Gender</span><span class="v">{{ user.gender or '-' }}</span></div>
+      <div class="r"><span class="k">Member since</span><span class="v">{{ (user.signup_at or '')[:10] }}</span></div>
+      <div class="r"><span class="k">Account status</span><span class="v"><span class="pill ok">active</span></span></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="act">
+    <h2 id="act">Activity</h2>
+    <ol class="tl">
+      <li><b>Signed up</b><span>{{ (user.signup_at or '-')[:16] }}</span></li>
+      <li><b>Last login</b><span>{{ (user.last_login_at or '-')[:16] }}</span></li>
+      <li><b>Last logout</b><span>{{ (user.last_logout_at or '-')[:16] }}</span></li>
+      <li><b>Last scan</b><span>{{ (user.last_scan_at or 'none yet')[:16] }}</span></li>
+      <li><b>Last PDF report</b><span>{{ (user.last_pdf_generated_at or 'none yet')[:16] }}</span></li>
+    </ol>
+  </section>
+
+  <section class="panel" aria-labelledby="lr" style="grid-column:1/-1">
+    <h2 id="lr">Latest scan snapshot</h2>
+    {% if user.last_scan_label %}
+    <div class="snap">
+      <div class="viewport" style="min-height:180px;cursor:default;margin:0"><i class="cm a"></i><i class="cm b"></i><i class="cm c"></i><i class="cm d"></i>
+        <img src="{{ url_for('scan_image', user_id=user.user_id) }}" alt="Latest MRI scan" style="max-height:200px"></div>
+      <div>
+        <div class="dx"><small>{{ (user.last_scan_at or '')[:16] }}</small>{{ user.last_scan_label }}</div>
+        {% for name, p in probs.items() %}<div class="meter {{ 'top' if name == user.last_scan_label }}"><div class="t"><span>{{ name }}</span><span>{{ p }}%</span></div><div class="bar"><i style="--w:{{ p or 0 }}%"></i></div></div>{% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <div class="empty">No scan yet. <a class="link" href="{{ url_for('index') }}">Run your first scan</a>.</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

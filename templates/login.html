@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Log in · AHV MRI{% endblock %}
+{% block frame %}
+<div class="auth">
+  <section class="poster">
+    <a class="brand" href="{{ url_for('login') }}"><img src="{{ url_for('static', filename='logo-light.jpeg') }}" alt=""><span><b>AHV Hospitals</b><small>MRI Scan</small></span></a>
+    {{ m.contours() }}
+    <div><h1>Read the<em>scan.</em></h1><p>Upload a brain MRI. A convolutional network classifies it as glioma, meningioma, pituitary or no tumour, in seconds.</p></div>
+    <div class="meta"><span>Expertise</span><span>Compassion</span><span>Community</span></div>
+  </section>
+  <section class="authpane">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:24px">{{ m.theme_btn() }}</div>
+    <h2>Log in</h2><p class="lede" style="margin-bottom:0">Users and administrators sign in here.</p>
+    {{ m.flashes() }}
+    <form method="post" action="{{ url_for('login') }}" novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label for="email">Email</label>
+      <input id="email" type="email" name="email" value="{{ email }}" autocomplete="username" required autofocus>
+      <label for="password">Password</label>
+      <input id="password" type="password" name="password" autocomplete="current-password" required>
+      <div class="note">Three wrong passwords lock the account. Only an administrator can unlock it.</div>
+      <div style="margin-top:22px"><button class="btn full" type="submit">Enter reading room {{ m.icon('arrow') }}</button></div>
+    </form>
+    <p style="margin-top:24px;font-size:14px">No account yet? <a class="link" href="{{ url_for('signup') }}">Create one</a></p>
+  </section>
+</div>
+{% endblock %}

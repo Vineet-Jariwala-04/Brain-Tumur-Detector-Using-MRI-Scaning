@@ -1,0 +1,11 @@
+Flask>=3.0
+Werkzeug>=3.0
+tensorflow>=2.15
+numpy>=1.26
+Pillow>=10.0
+xhtml2pdf>=0.2.15
+gspread>=6.0
+google-auth>=2.30
+
+# Only needed if you re-run train_model.py to retrain the CNN model.
+scikit-learn>=1.3

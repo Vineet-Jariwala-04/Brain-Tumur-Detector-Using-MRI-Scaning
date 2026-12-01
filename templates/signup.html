@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% block title %}Create account · AHV MRI{% endblock %}
+{% block frame %}
+<div class="auth">
+  <section class="poster">
+    <a class="brand" href="{{ url_for('login') }}"><img src="{{ url_for('static', filename='logo-light.jpeg') }}" alt=""><span><b>AHV Hospitals</b><small>MRI Scan</small></span></a>
+    {{ m.contours() }}
+    <div><h1>Open a<em>record.</em></h1><p>Verify your email with a one-time code, then your account is created. Admin accounts need approval from an existing admin.</p></div>
+    <div class="meta"><span>01 Details</span><span>02 Verify email</span><span>03 Create</span></div>
+  </section>
+  <section class="authpane">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:18px">{{ m.theme_btn() }}</div>
+    <h2>Create account</h2>
+    {{ m.flashes() }}
+    <form method="post" action="{{ url_for('signup') }}" id="signup-form" novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="seg" role="radiogroup" aria-label="Account type">
+        <label><input type="radio" name="role" value="user" {% if form.get('role') != 'admin' %}checked{% endif %}> {{ m.icon('users') }} User</label>
+        <label><input type="radio" name="role" value="admin" {% if form.get('role') == 'admin' %}checked{% endif %}> {{ m.icon('shield') }} Admin</label>
+      </div>
+      <div class="note" id="role-note">Users see only their own record.</div>
+
+      <label for="name">Full name</label>
+      <input id="name" type="text" name="name" value="{{ form.get('name','') }}" maxlength="80" autocomplete="name" required>
+      <div class="inline" style="margin-top:0">
+        <div><label for="age">Age <span id="age-v">{{ form.get('age') or 30 }}</span></label>
+          <input id="age" type="range" name="age" min="1" max="100" value="{{ form.get('age') or 30 }}"></div>
+        <div><label for="gender">Gender</label>
+          <select id="gender" name="gender" required>
+            <option value="" disabled {% if not form.get('gender') %}selected{% endif %}>Select</option>
+            {% for g in ('Male','Female','Other') %}<option {% if form.get('gender') == g %}selected{% endif %}>{{ g }}</option>{% endfor %}
+          </select></div>
+      </div>
+
+      <label for="su-email">Email</label>
+      <div class="inline">
+        <input id="su-email" type="email" name="email" value="{{ form.get('email','') }}" autocomplete="email" required>
+        <button class="btn ghost" type="button" id="send-otp">Send code</button>
+      </div>
+      <div class="otp-block hidden" id="otp-block">
+        <label for="otp-0">6-digit code from your inbox</label>
+        <div class="otp" id="otp" role="group" aria-label="One-time code">
+          {% for n in range(6) %}<input id="otp-{{ n }}" type="text" inputmode="numeric" maxlength="1" autocomplete="{{ 'one-time-code' if n == 0 else 'off' }}" aria-label="Digit {{ n+1 }}">{% endfor %}
+        </div>
+        <div style="margin-top:12px"><button class="btn sm" type="button" id="verify-otp">Verify code</button></div>
+      </div>
+      <div class="status" id="otp-status" role="status" aria-live="polite"></div>
+      <div class="verified-badge" id="verified" style="display:none">{{ m.icon('check') }} Email verified</div>
+
+      <label for="password">Password <span style="text-transform:none;letter-spacing:0;font-weight:400">(min 8 characters)</span></label>
+      <input id="password" type="password" name="password" minlength="8" autocomplete="new-password" required>
+      <div style="margin-top:22px"><button class="btn full" id="create" type="submit" disabled>Create account {{ m.icon('arrow') }}</button></div>
+    </form>
+    <p style="margin-top:24px;font-size:14px">Already registered? <a class="link" href="{{ url_for('login') }}">Log in</a></p>
+  </section>
+</div>
+{% endblock %}

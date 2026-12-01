@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% block title %}Admin console · AHV MRI{% endblock %}
+{% block content %}
+<h1 class="page-title">Admin <em>console</em></h1>
+<p class="lede">Every account in one place. Approve new admins, unlock locked accounts, open any record.</p>
+
+<div class="grid g-stats" style="margin-bottom:30px">
+  <div class="stat"><div class="n">{{ stats.users }}</div><div class="l">Users</div></div>
+  <div class="stat"><div class="n">{{ stats.admins }}</div><div class="l">Approved admins</div></div>
+  <div class="stat"><div class="n">{{ stats.scans }}</div><div class="l">MRI scans run</div></div>
+  <div class="stat {{ 'hot' if stats.pending or stats.locked }}"><div class="n">{{ stats.pending|length + stats.locked|length }}</div><div class="l">Need attention</div></div>
+</div>
+
+{% if stats.pending or stats.locked %}
+<div class="label">Needs attention</div>
+<div class="attn">
+  {% for a in stats.pending %}
+  <div class="item"><div><b>{{ a.name or a.username }}</b> <span class="pill warn">admin request</span><div class="sub mono" style="font-size:12px;color:var(--ink-2)">{{ a.username }} · requested {{ (a.signup_at or '')[:16] }}</div></div>
+    <div class="row">
+      <form method="post" action="{{ url_for('admin_approve', user_id=a.user_id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm" type="submit">{{ m.icon('check') }} Approve</button></form>
+      <form method="post" action="{{ url_for('admin_reject', user_id=a.user_id) }}" onsubmit="return confirm('Reject and delete this admin request?')"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger" type="submit">{{ m.icon('x') }} Reject</button></form>
+    </div></div>
+  {% endfor %}
+  {% for a in stats.locked %}
+  <div class="item lockrow"><div><b>{{ a.name or a.username }}</b> <span class="pill bad">{{ m.icon('lock') }} locked</span><div class="mono" style="font-size:12px;color:var(--ink-2)">{{ a.username }} · {{ a.failed_attempts }} wrong passwords · {{ (a.locked_at or '')[:16] }}</div></div>
+    <form method="post" action="{{ url_for('admin_unlock', user_id=a.user_id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm" type="submit">{{ m.icon('unlock') }} Unlock</button></form></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="label">All accounts ({{ accounts|length }})</div>
+<div class="toolbar">
+  <input type="search" id="q" placeholder="Search name or email" aria-label="Search accounts">
+  <div class="chips" role="group" aria-label="Filter">
+    <button class="chip" type="button" data-f="all" aria-pressed="true">ALL</button>
+    <button class="chip" type="button" data-f="user" aria-pressed="false">USERS</button>
+    <button class="chip" type="button" data-f="admin" aria-pressed="false">ADMINS</button>
+    <button class="chip" type="button" data-f="locked" aria-pressed="false">LOCKED</button>
+  </div>
+</div>
+<div class="tablewrap"><table id="acct">
+  <thead><tr><th>ID</th><th>Account</th><th>Role</th><th>Status</th><th>Logins</th><th>Scans</th><th>Last login</th><th></th></tr></thead>
+  <tbody>
+  {% for a in accounts %}
+  <tr data-role="{{ a.role }}" data-locked="{{ a.is_locked }}" data-text="{{ (a.name or '')|lower }} {{ a.username|lower }}">
+    <td class="mono">{{ a.user_id }}</td>
+    <td><b>{{ a.name or '-' }}</b><div class="sub">{{ a.username }}</div></td>
+    <td><span class="pill {{ 'admin' if a.role == 'admin' }}">{{ a.role }}</span></td>
+    <td>{% if a.is_locked %}<span class="pill bad">locked</span>{% elif a.role == 'admin' and not a.is_approved %}<span class="pill warn">pending</span>{% else %}<span class="pill ok">active</span>{% endif %}</td>
+    <td class="mono">{{ a.login_count }}</td><td class="mono">{{ a.mri_scan_count }}</td>
+    <td class="mono">{{ (a.last_login_at or '-')[:16] }}</td>
+    <td><a class="btn sm ghost" href="{{ url_for('admin_user', user_id=a.user_id) }}">{{ m.icon('eye') }} Open</a></td>
+  </tr>
+  {% endfor %}
+  </tbody></table></div>
+<div class="empty hidden" id="none" style="margin-top:14px">No account matches that filter.</div>
+{% endblock %}

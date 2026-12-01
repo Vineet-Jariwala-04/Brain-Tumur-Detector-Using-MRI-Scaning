@@ -1,0 +1,9 @@
+# Never commit real credentials, secrets or local data
+.env
+config/google_service_account.json
+instance/
+ahv_hospital.db
+uploads/
+__pycache__/
+*.pyc
+Google Sheets.txt

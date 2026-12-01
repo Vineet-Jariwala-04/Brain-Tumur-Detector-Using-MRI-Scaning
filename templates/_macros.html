@@ -1,0 +1,14 @@
+{% macro icon(name) %}<svg class="i" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+{% macro flashes() %}
+{% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, msg in msgs %}
+<div class="flash flash-{{ cat }}" role="{{ 'alert' if cat in ('danger','locked','warning') else 'status' }}">{{ msg }}</div>
+{% endfor %}{% endwith %}
+{% endmacro %}
+{% macro theme_btn() %}
+<button class="icon-btn" type="button" id="theme-btn" aria-label="Toggle light or dark theme">
+  <span class="i-sun">{{ icon('sun') }}</span><span class="i-moon">{{ icon('moon') }}</span><span>THEME</span>
+</button>
+{% endmacro %}
+{% macro contours() %}
+<svg class="art" viewBox="-200 -200 400 400" aria-hidden="true" data-contours fill="none" stroke="#3FD8C8" stroke-width=".9"></svg>
+{% endmacro %}
